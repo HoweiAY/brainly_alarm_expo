@@ -97,6 +97,37 @@ describe("alarm firing store", () => {
     expect(store.getState().loaded).toBe(true);
   });
 
+  it("keeps an activation that started while hydration was in progress", async () => {
+    mockPersisted = {
+      snapshot: { ...snapshot, alarmId: "alarm-old", resolvedTask: "Math" },
+      activatedAt: 1_700_000_000_000,
+    };
+
+    const hydration = store.getState().init();
+    const active = store.getState().setActive(snapshot);
+    const activatedAt = store.getState().activatedAt;
+    await hydration;
+
+    expect(store.getState().activeSnapshot).toEqual(active);
+    expect(store.getState().activatedAt).toBe(activatedAt);
+    expect(store.getState().loaded).toBe(true);
+  });
+
+  it("keeps a clear that happened while hydration was in progress", async () => {
+    mockPersisted = {
+      snapshot: { ...snapshot, resolvedTask: "Math" },
+      activatedAt: 1_700_000_000_000,
+    };
+
+    const hydration = store.getState().init();
+    store.getState().clearActive();
+    await hydration;
+
+    expect(store.getState().activeSnapshot).toBeNull();
+    expect(store.getState().activatedAt).toBeNull();
+    expect(store.getState().loaded).toBe(true);
+  });
+
   it("keeps the resolved task of a legacy active snapshot row", async () => {
     mockPersisted = { ...snapshot, resolvedTask: "Shake phone" };
 
