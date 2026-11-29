@@ -105,7 +105,16 @@ function consumeLastNotificationResponse(
     );
     if (!snapshot) return;
     void activateSafely(snapshot, router, true, true).then((activated) => {
-      if (activated) Notifications.clearLastNotificationResponse();
+      if (!activated) return;
+      try {
+        // Expo cannot atomically compare and clear; a response can arrive between these calls.
+        if (
+          Notifications.getLastNotificationResponse()?.notification.request
+            .identifier === response.notification.request.identifier
+        ) {
+          Notifications.clearLastNotificationResponse();
+        }
+      } catch {}
     });
   } catch {}
 }

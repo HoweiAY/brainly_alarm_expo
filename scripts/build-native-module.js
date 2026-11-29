@@ -101,10 +101,10 @@ function buildAndroid() {
   run(`${gradlew} :${MODULE_PROJECT}:assembleRelease`, { cwd: androidDir });
 }
 
-function podInstallCommand() {
+function podInstallOptions() {
   try {
     execSync("pod --version", { stdio: "ignore" });
-    return "pod install";
+    return {};
   } catch {
     const versionsDir = path.join(os.homedir(), ".rbenv", "versions");
     if (fs.existsSync(versionsDir)) {
@@ -114,7 +114,13 @@ function podInstallCommand() {
       for (const version of versions) {
         const binDir = path.join(versionsDir, version, "bin");
         if (fs.existsSync(path.join(binDir, "pod"))) {
-          return `PATH="${binDir}:$PATH" RBENV_VERSION=${version} pod install`;
+          return {
+            env: {
+              ...process.env,
+              PATH: `${binDir}${path.delimiter}${process.env.PATH || ""}`,
+              RBENV_VERSION: version,
+            },
+          };
         }
       }
     }
@@ -140,7 +146,7 @@ function buildIos() {
   }
 
   console.log("\n[build:ios] Running pod install...");
-  run(podInstallCommand(), { cwd: iosDir });
+  run("pod install", { cwd: iosDir, ...podInstallOptions() });
 
   const workspaceName = fs
     .readdirSync(iosDir)
