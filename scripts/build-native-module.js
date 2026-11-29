@@ -112,8 +112,9 @@ function podInstallCommand() {
         .readdirSync(versionsDir)
         .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
       for (const version of versions) {
-        if (fs.existsSync(path.join(versionsDir, version, "bin", "pod"))) {
-          return `RBENV_VERSION=${version} pod install`;
+        const binDir = path.join(versionsDir, version, "bin");
+        if (fs.existsSync(path.join(binDir, "pod"))) {
+          return `PATH="${binDir}:$PATH" RBENV_VERSION=${version} pod install`;
         }
       }
     }
