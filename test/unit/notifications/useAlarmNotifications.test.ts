@@ -39,6 +39,9 @@ const mockClearResponse = jest.fn();
 const mockResetAlarm = jest.fn<() => Promise<void>>();
 const mockSetActive = jest.fn((value: AlarmSnapshot) => value);
 const mockRemove = jest.fn();
+const mockReplace = jest.fn();
+const mockPlayAlarmSound = jest.fn<() => Promise<void>>();
+const mockClearDelivered = jest.fn<() => Promise<void>>();
 
 jest.mock("react", () => ({
   useEffect: (effect: () => void) => effect(),
@@ -46,7 +49,9 @@ jest.mock("react", () => ({
 jest.mock("react-native", () => ({
   AppState: { addEventListener: () => ({ remove: mockRemove }) },
 }));
-jest.mock("expo-router", () => ({ useRouter: () => ({ replace() {} }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ replace: mockReplace }),
+}));
 jest.mock("expo-notifications", () => ({
   getLastNotificationResponse: () => mockLastResponse,
   clearLastNotificationResponse: () => mockClearResponse(),
@@ -69,11 +74,11 @@ jest.mock("@/alarms/scheduling", () => ({
   snapshotToQueryParams: () => ({}),
 }));
 jest.mock("@/alarms/sound", () => ({
-  playAlarmSound: async () => {},
+  playAlarmSound: () => mockPlayAlarmSound(),
   soundUriFromSnapshot: () => null,
 }));
 jest.mock("@/notifications/AlarmNotifications", () => ({
-  clearDeliveredAlarmNotifications: async () => {},
+  clearDeliveredAlarmNotifications: () => mockClearDelivered(),
   initAlarmNotifications: async () => {},
 }));
 jest.mock("@/store/alarmFiringStore", () => ({
@@ -93,6 +98,10 @@ beforeEach(() => {
   mockClearResponse.mockClear();
   mockResetAlarm.mockReset();
   mockSetActive.mockClear();
+  mockReplace.mockClear();
+  mockPlayAlarmSound.mockReset();
+  mockPlayAlarmSound.mockResolvedValue();
+  mockClearDelivered.mockClear();
   mockResetAlarm.mockResolvedValue();
 });
 
@@ -137,6 +146,21 @@ describe("last notification response recovery", () => {
 
     expect(mockSetActive).not.toHaveBeenCalled();
     expect(mockClearResponse).not.toHaveBeenCalled();
+  });
+
+  it("navigates and clears the response but keeps delivered notifications when playback fails", async () => {
+    mockPlayAlarmSound.mockRejectedValueOnce(new Error("playback failed"));
+
+    useAlarmNotifications();
+    await flushPromises();
+
+    expect(mockSetActive).toHaveBeenCalledWith(snapshot);
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: "/alarm",
+      params: {},
+    });
+    expect(mockClearDelivered).not.toHaveBeenCalled();
+    expect(mockClearResponse).toHaveBeenCalledTimes(1);
   });
 
   it("does not clear if the response is already gone", async () => {
