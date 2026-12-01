@@ -167,7 +167,7 @@ Notes:
 - `appVersionSource` is `remote`, so EAS owns the Android `versionCode`; the `production` profile auto-increments it. `expo.version` in `app.json` remains the user-facing version string.
 - Android credentials are managed remotely — EAS generates and stores the upload keystore on the first build.
 - Every profile sets `HUSKY=0` in `env` — `npm ci` on the build worker runs the `prepare: husky` script inside a git-less tarball, which fails without it.
-- **iOS is not set up yet.** `bundleIdentifier` (`com.howeiay.brainlyalarm`, shared with the Android `package`) is already configured; device builds additionally require an Apple Developer account and provisioning, or add `"ios": { "simulator": true }` to a dev profile for simulator-only builds.
+- **iOS Simulator builds are available as unsigned artifacts** — no code signing or Apple Developer account needed. Two iOS profiles are defined: `development-simulator` (dev client) via `npm run eas-build:ios:dev` and `preview-simulator` (installable build) via `npm run eas-build:ios:preview`. `bundleIdentifier` (`com.howeiay.brainlyalarm`, shared with the Android `package`) is already configured. **Signed device builds are still not set up** — they require an Apple Developer account and provisioning.
 
 ### Database migrations
 
@@ -233,6 +233,8 @@ When an advisory affects a transitive dependency, pin the patched version throug
 | `npm run eas-build:android:dev`     | EAS cloud build, `development` profile (dev-client APK, internal distribution)                                                                           |
 | `npm run eas-build:android:preview` | EAS cloud build, `preview` profile (installable release APK, internal distribution)                                                                      |
 | `npm run eas-build:android:prod`    | EAS cloud build, `production` profile (AAB, auto-incremented `versionCode`)                                                                              |
+| `npm run eas-build:ios:dev`         | EAS cloud build, `development-simulator` profile (unsigned iOS Simulator dev-client build)                                                               |
+| `npm run eas-build:ios:preview`     | EAS cloud build, `preview-simulator` profile (unsigned iOS Simulator build)                                                                              |
 
 ## Project Structure
 
