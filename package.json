@@ -75,6 +75,7 @@
     "db:generate": "drizzle-kit generate",
     "build:native": "node ./scripts/build-native-module.js",
     "eas-build:android:dev": "eas build --platform android --profile development",
+    "eas-build:ios:dev": "eas build --platform ios --profile development-simulator",
     "eas-build:android:preview": "eas build --platform android --profile preview",
     "eas-build:android:prod": "eas build --platform android --profile production",
     "prepare": "husky"
