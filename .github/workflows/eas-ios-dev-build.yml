@@ -1,4 +1,4 @@
-name: EAS development build
+name: EAS iOS development build
 
 on:
   pull_request:
@@ -24,5 +24,5 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
-      - name: Run EAS development build
-        run: eas build --platform android --profile development --non-interactive
+      - name: Run EAS iOS development build
+        run: eas build --platform ios --profile development-simulator --non-interactive

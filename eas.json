@@ -11,8 +11,27 @@
         "HUSKY": "0"
       }
     },
+    "development-simulator": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "HUSKY": "0"
+      }
+    },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "HUSKY": "0"
+      }
+    },
+    "preview-simulator": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
       "env": {
         "HUSKY": "0"
       }

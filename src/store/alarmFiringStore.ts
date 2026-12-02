@@ -20,12 +20,15 @@ interface AlarmFiringStoreState {
   init: () => Promise<void>;
 }
 
+let activationVersion = 0;
+
 export const useAlarmFiringStore = create<AlarmFiringStoreState>(
   (set, get) => ({
     activeSnapshot: null,
     activatedAt: null,
     loaded: false,
     setActive: (snapshot) => {
+      activationVersion++;
       const now = dayjs().valueOf();
       const { activeSnapshot, activatedAt } = get();
       const current =
@@ -47,12 +50,19 @@ export const useAlarmFiringStore = create<AlarmFiringStoreState>(
       return activation.snapshot;
     },
     clearActive: () => {
+      activationVersion++;
       set({ activeSnapshot: null, activatedAt: null });
       void clearPersistedActiveAlarm();
     },
     init: async () => {
       if (get().loaded) return;
+      const version = activationVersion;
       const persisted = await getPersistedActiveAlarm();
+      if (get().loaded) return;
+      if (version !== activationVersion) {
+        set({ loaded: true });
+        return;
+      }
       const activation = persisted
         ? normalizeActiveAlarmPayload(persisted)
         : null;
